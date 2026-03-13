@@ -30,6 +30,8 @@ interface FontPreviewContextType {
   setComparisonFonts: (fonts: string[]) => void;
   detectedFonts: string[];
   setDetectedFonts: (fonts: string[]) => void;
+  showPreview: boolean;
+  setShowPreview: (show: boolean) => void;
 }
 
 const FontPreviewContext = createContext<FontPreviewContextType | undefined>(undefined);
@@ -51,10 +53,16 @@ export function FontPreviewProvider({ children }: { children: React.ReactNode })
   const [compareMode, setCompareMode] = useState(false);
   const [comparisonFonts, setComparisonFonts] = useState<string[]>([]);
   const [detectedFonts, setDetectedFonts] = useState<string[]>([]);
+  const [showPreview, setShowPreview] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   // Initialize from localStorage
   useEffect(() => {
+    const savedPreview = localStorage.getItem('fontplay-show-preview');
+    if (savedPreview) {
+      setShowPreview(savedPreview === 'true');
+    }
+
     const savedFavorites = localStorage.getItem('fontplay-favorites');
     if (savedFavorites) {
       try {
@@ -78,6 +86,12 @@ export function FontPreviewProvider({ children }: { children: React.ReactNode })
       localStorage.setItem('fontplay-favorites', JSON.stringify(favorites));
     }
   }, [favorites, mounted]);
+
+  useEffect(() => {
+    if (mounted) {
+      localStorage.setItem('fontplay-show-preview', String(showPreview));
+    }
+  }, [showPreview, mounted]);
 
   useEffect(() => {
     if (mounted) {
@@ -128,6 +142,8 @@ export function FontPreviewProvider({ children }: { children: React.ReactNode })
         setComparisonFonts,
         detectedFonts,
         setDetectedFonts,
+        showPreview,
+        setShowPreview,
       }}
     >
       {children}

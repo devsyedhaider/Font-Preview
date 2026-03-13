@@ -11,16 +11,32 @@ function cn(...inputs: ClassValue[]) {
 }
 
 export function TopBar() {
-  const { url, setUrl, theme, toggleTheme, compareMode, setCompareMode, viewport, setViewport } = useFontPreview();
+  const { url, setUrl, theme, toggleTheme, compareMode, setCompareMode, viewport, setViewport, showPreview, setShowPreview } = useFontPreview();
   const [tempUrl, setTempUrl] = useState(url);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    let formattedUrl = tempUrl;
-    if (!/^https?:\/\//i.test(tempUrl)) {
-      formattedUrl = 'https://' + tempUrl;
+    let formattedUrl = tempUrl.trim();
+    
+    if (formattedUrl) {
+      // If it doesn't have a protocol
+      if (!/^https?:\/\//i.test(formattedUrl)) {
+        // Default to http for localhost, local IPs, or files like index.html
+        const isLocal = formattedUrl.includes('localhost') || 
+                        formattedUrl.includes('127.0.0.1') || 
+                        formattedUrl.includes('0.0.0.0') ||
+                        formattedUrl.endsWith('.html') ||
+                        !formattedUrl.includes('.');
+        
+        if (isLocal) {
+          formattedUrl = 'http://' + formattedUrl;
+        } else {
+          formattedUrl = 'https://' + formattedUrl;
+        }
+      }
+      setUrl(formattedUrl);
+      setShowPreview(true); // Automatically open preview when submitting a new URL
     }
-    setUrl(formattedUrl);
   };
 
   return (
@@ -73,6 +89,17 @@ export function TopBar() {
         >
           <Layers size={18} />
           <span>Compare</span>
+        </button>
+
+        <button
+          onClick={() => setShowPreview(!showPreview)}
+          className={cn(
+            "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors",
+            showPreview ? "bg-primary/10 text-primary" : "hover:bg-secondary text-secondary-foreground"
+          )}
+        >
+          <Monitor size={18} />
+          <span>{showPreview ? 'Preview: On' : 'Preview: Off'}</span>
         </button>
 
         <button

@@ -12,7 +12,7 @@ const VIEWPORT_WIDTHS = {
 };
 
 export function PreviewPanel() {
-  const { url, activeFont, settings, compareMode, viewport, setDetectedFonts } = useFontPreview();
+  const { url, activeFont, settings, compareMode, viewport, setDetectedFonts, showPreview, setShowPreview } = useFontPreview();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const compareIframeRef = useRef<HTMLIFrameElement>(null);
   const [loading, setLoading] = useState(true);
@@ -81,6 +81,61 @@ export function PreviewPanel() {
   }, [url, activeFont, settings, compareMode, updateIframe]);
 
   const proxyUrl = `/api/proxy?url=${encodeURIComponent(url)}`;
+
+  if (!showPreview) {
+    return (
+      <div className="flex-1 bg-secondary/30 flex items-center justify-center p-8">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="max-w-2xl w-full bg-white rounded-3xl shadow-2xl p-12 text-center space-y-8 border border-[var(--border)]"
+        >
+          <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <Maximize2 className="w-10 h-10 text-primary" />
+          </div>
+          <div className="space-y-4">
+            <h2 className="text-4xl font-extrabold tracking-tight text-foreground">
+              Ready to <span className="text-primary italic">Visualize</span>?
+            </h2>
+            <p className="text-lg text-secondary-foreground max-w-md mx-auto leading-relaxed">
+              Experience your favorite fonts on any website. Enter a URL or local dev link to start your live preview.
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4 text-left max-w-sm mx-auto py-6">
+            <div className="flex items-center gap-3 text-sm text-secondary-foreground font-medium">
+              <div className="w-2 h-2 rounded-full bg-green-500" /> Web Links
+            </div>
+            <div className="flex items-center gap-3 text-sm text-secondary-foreground font-medium">
+              <div className="w-2 h-2 rounded-full bg-blue-500" /> Localhost
+            </div>
+            <div className="flex items-center gap-3 text-sm text-secondary-foreground font-medium">
+              <div className="w-2 h-2 rounded-full bg-purple-500" /> HTML Files
+            </div>
+            <div className="flex items-center gap-3 text-sm text-secondary-foreground font-medium">
+              <div className="w-2 h-2 rounded-full bg-orange-500" /> Comparison
+            </div>
+          </div>
+
+          <button 
+            onClick={() => setShowPreview(true)}
+            className="group relative px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold text-lg shadow-xl shadow-primary/20 hover:shadow-primary/30 transition-all hover:-translate-y-1 active:scale-95 overflow-hidden"
+          >
+            <div className="relative z-10 flex items-center gap-2">
+              Start Live Preview
+              <motion.span
+                animate={{ x: [0, 5, 0] }}
+                transition={{ repeat: Infinity, duration: 1.5 }}
+              >
+                →
+              </motion.span>
+            </div>
+            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div key={url} className="flex-1 bg-secondary/30 relative overflow-hidden flex flex-col p-4 md:p-8">
@@ -161,7 +216,10 @@ export function PreviewPanel() {
         <p className="text-[10px] text-secondary-foreground font-medium uppercase tracking-widest">
           Live Preview Panel • {url}
         </p>
-        <button className="text-[10px] text-primary font-bold hover:underline flex items-center gap-1">
+        <button 
+          onClick={() => window.open(proxyUrl, '_blank')}
+          className="text-[10px] text-primary font-bold hover:underline flex items-center gap-1"
+        >
           <Maximize2 size={12} /> Open in new tab
         </button>
       </div>
