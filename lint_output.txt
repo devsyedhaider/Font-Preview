@@ -1,0 +1,64 @@
+
+> font-play@0.1.0 lint
+> eslint
+
+
+/home/syed/Desktop/My Project/font preview/src/app/api/proxy/route.ts
+  99:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/syed/Desktop/My Project/font preview/src/components/Layout/ControlPanel.tsx
+  6:10  warning  'motion' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/syed/Desktop/My Project/font preview/src/components/Layout/Sidebar.tsx
+  4:31  warning  'Layout' is defined but never used           @typescript-eslint/no-unused-vars
+  4:39  warning  'MousePointer2' is defined but never used    @typescript-eslint/no-unused-vars
+  4:54  warning  'ChevronRight' is defined but never used     @typescript-eslint/no-unused-vars
+  4:68  warning  'Filter' is defined but never used           @typescript-eslint/no-unused-vars
+  7:10  warning  'motion' is defined but never used           @typescript-eslint/no-unused-vars
+  7:18  warning  'AnimatePresence' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/syed/Desktop/My Project/font preview/src/components/Layout/TopBar.tsx
+   4:17  warning  'Settings2' is defined but never used     @typescript-eslint/no-unused-vars
+   4:76  warning  'RefreshCw' is defined but never used     @typescript-eslint/no-unused-vars
+  55:49  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/syed/Desktop/My Project/font preview/src/components/Preview/PreviewPanel.tsx
+   36:5   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/syed/Desktop/My Project/font preview/src/components/Preview/PreviewPanel.tsx:36:5
+  34 |
+  35 |   useEffect(() => {
+> 36 |     setLoading(true);
+     |     ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  37 |     setError(null);
+  38 |   }, [url]);
+  39 |  react-hooks/set-state-in-effect
+   78:6   warning  React Hook useEffect has a missing dependency: 'updateIframe'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           react-hooks/exhaustive-deps
+  113:80  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           react/no-unescaped-entities
+
+/home/syed/Desktop/My Project/font preview/src/stores/FontPreviewContext.tsx
+  57:25  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/syed/Desktop/My Project/font preview/src/stores/FontPreviewContext.tsx:57:25
+  55 |   useEffect(() => {
+  56 |     const savedFavorites = localStorage.getItem('fontplay-favorites');
+> 57 |     if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
+     |                         ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  58 |     
+  59 |     const savedTheme = localStorage.getItem('fontplay-theme') as 'light' | 'dark';
+  60 |     if (savedTheme) setTheme(savedTheme);  react-hooks/set-state-in-effect
+
+✖ 15 problems (5 errors, 10 warnings)
+
